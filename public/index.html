@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Granja Aleteando | Fresh & Premium</title>
+    
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { 
+            --brand-red: #ff4757; 
+            --brand-yellow: #ffa502; 
+            --bg-color: #f8f9fd;
+            --text-dark: #2f3542;
+            --card-shadow: 0 10px 30px -10px rgba(0,0,0,0.08);
+            --hover-shadow: 0 20px 40px -10px rgba(255, 71, 87, 0.15);
+        }
+
+        body { 
+            background-color: var(--bg-color); 
+            font-family: 'Poppins', sans-serif; 
+            color: var(--text-dark);
+            overflow-x: hidden; 
+        }
+
+        /* --- ANIMACIONES --- */
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulseBorder { 0% { box-shadow: 0 0 0 0 rgba(255, 159, 67, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(255, 159, 67, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 159, 67, 0); } }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-5px); } 100% { transform: translateY(0px); } }
+
+        .animate-up { animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        .animate-pulse { animation: pulseBorder 2s infinite; }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+
+        /* --- NAVBAR --- */
+        .navbar { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.3); padding: 10px 0; transition: all 0.3s ease; z-index: 1000; }
+        
+        /* LOGO ANIMADO */
+        .logo-container { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 10; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .logo-video { 
+            width: 85px; height: 85px; 
+            object-fit: cover; 
+            border-radius: 50%; 
+            border: 3px solid white; 
+            box-shadow: 0 8px 20px rgba(255, 165, 2, 0.25); 
+            background: white;
+        }
+        .logo-container:hover { transform: translate(-50%, -50%) scale(1.1); }
+
+        .btn-icon { width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: white; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.08); transition: all 0.2s ease; font-size: 1.2rem; position: relative; }
+        .btn-icon:hover { background: var(--brand-yellow); color: white; transform: translateY(-3px); box-shadow: 0 8px 20px rgba(255, 165, 2, 0.4); }
+        
+        .btn-admin { background: rgba(0,0,0,0.05); color: #666; border-radius: 30px; padding: 8px 16px; font-weight: 600; font-size: 0.85rem; text-decoration: none; transition: 0.3s; }
+        .btn-admin:hover { background: var(--text-dark); color: white; }
+
+        /* --- HERO SECTION (RÚSTICO) --- */
+        .hero-banner { 
+            /* IMAGEN: Pollo, Carne, Huevos y Frescura sobre madera rústica */
+            background: url('https://images.unsplash.com/photo-1587593810167-a84920ea0781?q=80&w=1470&auto=format&fit=crop') no-repeat center center;
+            background-size: cover;
+            border-radius: 30px; 
+            padding: 80px 20px; 
+            margin-bottom: 40px; 
+            text-align: center; 
+            position: relative; 
+            overflow: hidden; 
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.15);
+        }
+        
+        /* Capa oscura para contraste */
+        .hero-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.3); 
+            z-index: 1;
+        }
+
+        /* Tarjeta de Vidrio Central */
+        .hero-glass {
+            position: relative; z-index: 2;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 35px 50px;
+            border-radius: 25px;
+            display: inline-block;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.8);
+            max-width: 700px;
+        }
+
+        .hero-title { 
+            font-weight: 800; 
+            letter-spacing: -1px; 
+            color: var(--text-dark); 
+            margin-bottom: 10px; 
+            font-size: 2.5rem;
+            line-height: 1.2;
+        }
+        
+        .hero-subtitle { 
+            font-weight: 500; 
+            color: #555; 
+            font-size: 1.1rem; 
+            margin: 0;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+
+        /* BUSCADOR Y FILTROS */
+        .search-container { max-width: 700px; margin: 0 auto; }
+        .search-input { border-radius: 50px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.05); padding: 12px 20px; font-size: 1rem; }
+        .search-input:focus { box-shadow: 0 4px 20px rgba(255, 165, 2, 0.15); border: 1px solid var(--brand-yellow); }
+        
+        /* Botones Categoría */
+        .btn-category { border-radius: 50px; padding: 8px 18px; font-weight: 600; font-size: 0.9rem; transition: 0.3s; border: 1px solid #eee; background: white; color: #555; white-space: nowrap; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .btn-category:hover, .btn-category.active { background: var(--brand-red); color: white; border-color: var(--brand-red); box-shadow: 0 4px 10px rgba(255, 71, 87, 0.3); transform: translateY(-2px); }
+
+        /* Flechas Scroll */
+        .scroll-arrow {
+            width: 35px; height: 35px; border-radius: 50%;
+            background: white; border: 1px solid #eee;
+            color: var(--text-dark);
+            display: flex; align-items: center; justify-content: center;
+            position: absolute; top: 50%; transform: translateY(-50%);
+            z-index: 10; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            cursor: pointer; transition: 0.2s;
+        }
+        .scroll-arrow:hover { background: var(--brand-yellow); color: white; box-shadow: 0 5px 15px rgba(255, 165, 2, 0.3); }
+        .scroll-left { left: -15px; }
+        .scroll-right { right: -15px; }
+        .cat-wrapper { position: relative; padding: 0 5px; }
+        .cat-scroll-container { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: none; scroll-behavior: smooth; }
+        .cat-scroll-container::-webkit-scrollbar { display: none; }
+
+        /* PROMOS Y PAGOS */
+        .promo-card { background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%); border: 1px solid #dcfce7; border-radius: 20px; box-shadow: 0 4px 15px rgba(34, 197, 94, 0.1); transition: transform 0.3s; }
+        .promo-card:hover { transform: scale(1.02); }
+        .dni-logo { height: 35px; object-fit: contain; }
+        
+        .payment-pill { background: white; border-radius: 50px; padding: 8px 15px; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); border: 1px solid #eee; transition: 0.2s; cursor: default; }
+        .payment-pill:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.08); }
+        .mp-logo { height: 20px; } 
+        .pay-icon { width: 20px; height: 20px; }
+
+        /* TARJETAS PRODUCTO */
+        .product-card { border: none; border-radius: 28px; background: white; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); height: 100%; position: relative; box-shadow: var(--card-shadow); overflow: hidden; }
+        .product-card:hover { transform: translateY(-10px); box-shadow: var(--hover-shadow); }
+        .img-container { height: 200px; position: relative; display: flex; align-items: center; justify-content: center; background: linear-gradient(to bottom, #fff, #fcfcfc); padding: 15px; }
+        .img-container img { max-height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.08)); transition: transform 0.4s ease; }
+        .product-card:hover .img-container img { transform: scale(1.1) rotate(3deg); }
+        .card-body { padding: 1.2rem; z-index: 2; position: relative; }
+        .card-title { font-weight: 700; font-size: 1rem; margin-bottom: 5px; color: var(--text-dark); }
+        .price-tag { font-weight: 800; color: var(--brand-red); font-size: 1.2rem; }
+        .btn-primary { background: var(--text-dark); border: none; border-radius: 15px; padding: 10px; font-weight: 600; letter-spacing: 0.5px; transition: 0.3s; }
+        .btn-primary:hover { background: var(--brand-red); box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4); }
+        .btn-secondary { border-radius: 15px; padding: 10px; opacity: 0.6; }
+        .badge-stock { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.95); padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; color: var(--text-dark); box-shadow: 0 4px 10px rgba(0,0,0,0.05); z-index: 5; }
+
+        /* FOOTER */
+        .footer-modern { background: white; border-radius: 40px 40px 0 0; padding: 60px 0 30px; margin-top: 80px; box-shadow: 0 -10px 40px rgba(0,0,0,0.03); }
+        .map-frame { border-radius: 25px; overflow: hidden; box-shadow: 0 15px 30px rgba(0,0,0,0.1); border: 4px solid white; transform: rotate(-1deg); transition: 0.3s; }
+        .map-frame:hover { transform: rotate(0deg) scale(1.01); }
+        .btn-instagram { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); color: white; border: none; border-radius: 50px; padding: 12px 30px; font-weight: 600; box-shadow: 0 10px 20px rgba(220, 39, 67, 0.3); transition: 0.3s; }
+        .btn-instagram:hover { transform: translateY(-5px); color: white; box-shadow: 0 15px 30px rgba(220, 39, 67, 0.5); }
+        
+        /* Widget Instagram */
+        .juicer-feed-container { margin-top: 30px; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05); background: #fff; padding: 20px; min-height: 200px; }
+
+        /* MODAL CARRITO */
+        .modal-content { border-radius: 30px; border: none; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+        .modal-header { border-bottom: 1px solid #eee; padding: 25px; }
+        .modal-body { padding: 25px; background: #fcfcfc; border-radius: 0 0 30px 30px; }
+        .cart-item-modern { background: #fff; border-radius: 15px; padding: 12px 15px; margin-bottom: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border: 1px solid #f5f5f5; display: flex; justify-content: space-between; align-items: center; }
+        .btn-remove { width: 25px; height: 25px; border-radius: 50%; background: #ffe5e5; color: #ff4757; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; font-size: 1.1rem; line-height: 1; transition: 0.2s; }
+        .btn-remove:hover { background: #ff4757; color: white; }
+        
+        /* Caja de Total */
+        .total-card { background: #fcfcfc; border: 2px dashed #e0e0e0; border-radius: 20px; padding: 20px; text-align: center; margin-bottom: 25px; margin-top: 20px; }
+        .total-amount { font-size: 2rem; font-weight: 800; color: var(--brand-red); display: block; line-height: 1; margin-top: 5px; }
+
+        .form-control, .form-select { border-radius: 15px; border: 1px solid #eee; background: #fbfbfb; padding: 12px; font-size: 0.95rem; }
+        .form-control:focus, .form-select:focus { background: white; box-shadow: 0 0 0 4px rgba(255, 165, 2, 0.1); border-color: var(--brand-yellow); }
+        .btn-checkout { background: linear-gradient(45deg, var(--brand-red), #ff6b81); border: none; color: white; border-radius: 20px; padding: 15px; font-weight: 700; font-size: 1.1rem; width: 100%; letter-spacing: 1px; box-shadow: 0 10px 20px rgba(255, 71, 87, 0.3); transition: 0.3s; }
+        .btn-checkout:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(255, 71, 87, 0.5); color: white; }
+
+        /* --- BOTÓN FLOTANTE WHATSAPP --- */
+        .wa-float { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; align-items: center; gap: 10px; animation: float 3s ease-in-out infinite; }
+        .wa-btn { 
+            width: 60px; height: 60px; 
+            background: #25d366; color: white; 
+            border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 30px; 
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4); 
+            transition: 0.3s; text-decoration: none; 
+        }
+        .wa-btn:hover { transform: scale(1.1); color: white; background: #20ba5a; }
+        .wa-text { 
+            background: white; 
+            padding: 10px 15px; 
+            border-radius: 15px 15px 0 15px; 
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1); 
+            font-size: 0.85rem; font-weight: 600; color: #444; 
+            max-width: 200px; text-align: right; 
+            border: 1px solid #eee; 
+        }
+        .wa-icon { width: 30px; height: 30px; fill: white; }
+        
+        /* Estilo para el mapa de OpenStreetMap */
+        #map { height: 200px; width: 100%; border-radius: 15px; margin-top: 10px; z-index: 1; display: none; }
+
+        @media(max-width: 400px) { .wa-text { display: none; } }
+    </style>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+
+    <nav class="navbar sticky-top">
+        <div class="container-fluid px-3 position-relative">
+            <div class="d-flex align-items-center">
+                <a href="admin.html" class="btn-admin">
+                    ⚙️ <span class="d-none d-sm-inline ms-1">Panel</span>
+                </a>
+            </div>
+            <a class="logo-container text-decoration-none" href="#">
+                <video autoplay loop muted playsinline class="logo-video">
+                    <source src="logo_animado.mp4" type="video/mp4">
+                    <img src="logo.jpg" alt="Granja Aleteando" class="logo-img"> 
+                </video>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn-icon" data-bs-toggle="modal" data-bs-target="#cartModal">
+                    🛒 <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-white shadow-sm">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        
+        <div class="hero-banner animate-up">
+            <div class="hero-overlay"></div>
+            <div class="hero-glass">
+                <h1 class="hero-title">Granja <span style="color: var(--brand-red);">Aleteando</span></h1>
+                <p class="hero-subtitle"><span style="color: #2ecc71;">🌿</span> Frescura de campo, directo a tu puerta.</p>
+                <hr class="mx-auto my-3" style="width: 50px; border-top: 3px solid var(--brand-yellow); opacity: 1;">
+                <small class="text-muted fw-bold" style="font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase;">Calidad Premium • Envíos en el día</small>
+            </div>
+        </div>
+
+        <div class="search-container mb-4 animate-up delay-1">
+            <div class="d-flex gap-2 mb-3">
+                <input type="text" id="search-input" class="form-control search-input w-100" placeholder="🔎 ¿Qué buscás hoy? (Ej: Milanesas)">
+                <select id="sort-select" class="form-select w-auto" style="border-radius: 50px; padding-left: 15px; font-weight: 600; color: #555;">
+                    <option value="def">Ordenar</option>
+                    <option value="asc">💲 Menor Precio</option>
+                    <option value="desc">💲 Mayor Precio</option>
+                </select>
+            </div>
+
+            <div class="cat-wrapper">
+                <button class="scroll-arrow scroll-left d-none d-md-flex" onclick="scrollCats(-1)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-left" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/></svg>
+                </button>
+
+                <div id="cat-scroll-container" class="cat-scroll-container">
+                    <button class="btn-category active" data-cat="all">Todo</button>
+                    <button class="btn-category" data-cat="oferta">🔥 Ofertas</button>
+                    <button class="btn-category" data-cat="pollo">🍗 Pollo</button>
+                    <button class="btn-category" data-cat="milanesa">🍖 Milas</button>
+                    <button class="btn-category" data-cat="carne">🥩 Carne</button>
+                    <button class="btn-category" data-cat="cerdo">🐖 Cerdo</button>
+                    <button class="btn-category" data-cat="hamburguesa">🍔 Burger</button>
+                    <button class="btn-category" data-cat="pescado">🐟 Pescado</button>
+                    <button class="btn-category" data-cat="huevo">🥚 Huevos</button>
+                    <button class="btn-category" data-cat="congelados">❄️ Congel.</button>
+                    <button class="btn-category" data-cat="condimentos">🧂 Condim.</button>
+                    <button class="btn-category" data-cat="aderezos">🥫 Aderezos</button>
+                    <button class="btn-category" data-cat="varios">🛍️ Varios</button>
+                </div>
+
+                <button class="scroll-arrow scroll-right d-none d-md-flex" onclick="scrollCats(1)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="row justify-content-center mb-4 animate-up delay-2 g-3">
+            <div class="col-md-6">
+                <div class="promo-card p-3 h-100 d-flex align-items-center justify-content-center gap-3">
+                    <img src="https://www.bancoprovincia.com.ar/CDN/Get/logoCDNI" alt="Cuenta DNI" class="dni-logo">
+                    <div class="text-start border-start ps-3 border-success">
+                        <h6 class="m-0 fw-bold text-success">¡Ahorrá!</h6>
+                        <small class="text-muted fw-bold">Lunes a Viernes</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex flex-wrap gap-2 justify-content-center h-100 align-items-center">
+                    <div class="payment-pill" title="Aceptamos Mercado Pago">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/9/98/Mercado_Pago.svg" alt="MP" class="mp-logo">
+                    </div>
+                    <div class="payment-pill" title="Transferencia Bancaria">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="pay-icon text-primary" fill="currentColor" viewBox="0 0 16 16"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4zm2-1a1 1 0 0 0-1 1v1h14V4a1 1 0 0 0-1-1H2zm13 4H1v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7z"/><path d="M2 10a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-1z"/></svg>
+                        <small class="fw-bold text-secondary">Transf.</small>
+                    </div>
+                    <div class="payment-pill" title="Pago en Efectivo">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="pay-icon text-success" fill="currentColor" viewBox="0 0 16 16"><path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/><path d="M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V4zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2H3z"/></svg>
+                        <small class="fw-bold text-secondary">Efectivo</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="offers-section" class="mb-5 animate-up delay-2" style="display: none;">
+            <div class="p-4 rounded-4 shadow-sm" style="background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); border: 2px dashed #ffb74d;">
+                <div class="d-flex align-items-center mb-4">
+                    <h3 class="fw-bold m-0 text-danger" style="text-shadow: 1px 1px 0px rgba(0,0,0,0.1);">🔥 Ofertas Imperdibles</h3>
+                    <span class="badge bg-danger ms-2 animate-pulse">¡Aprovechá!</span>
+                </div>
+                <div id="offers-container" class="row g-4"></div>
+            </div>
+        </div>
+
+        <div class="mb-3 animate-up delay-3">
+            <h4 class="fw-bold text-dark border-start border-4 border-warning ps-3">Nuestros Productos</h4>
+        </div>
+        <div id="products-container" class="row g-4 animate-up delay-3">
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-warning" role="status"></div>
+                <p class="mt-3 fw-bold text-muted">Abriendo la granja...</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="wa-float">
+        <div class="wa-text">💰 Para promociones en efectivo, contactanos por WhatsApp</div>
+        <a href="https://wa.me/5491124052137" target="_blank" class="wa-btn">
+            <svg class="wa-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/></svg>
+        </a>
+    </div>
+
+    <footer class="footer-modern animate-up delay-3">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <div class="map-frame">
+                        <iframe src="https://maps.google.com/maps?q=C.+Jose+Pablo+Torcuato+Batlle+y+Ordoñez+6020,+CABA&t=&z=15&ie=UTF8&iwloc=&output=embed" width="100%" height="300" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                    <div class="text-center mt-3">
+                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold">📍 Ubicación</span>
+                        <p class="text-muted mt-2 small fw-bold">Jose Pablo Torcuato Batlle y Ordoñez 6020</p>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <h2 class="fw-bold mb-3">¡Seguinos!</h2>
+                    <p class="text-muted mb-4 mx-auto" style="max-width: 350px;">Subimos ofertas flash ⚡ y sorteos en nuestra cuenta oficial.</p>
+                    
+                    <a href="https://www.instagram.com/ale.teando/" target="_blank" class="btn-instagram text-decoration-none d-inline-flex align-items-center px-4 py-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-instagram me-2" viewBox="0 0 16 16"><path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.917 3.917 0 0 0-1.417.923A3.927 3.927 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.916 3.916 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.926 3.926 0 0 0-.923-1.417A3.911 3.911 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0h.003zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599.28.28.453.546.598.92.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.47 2.47 0 0 1-.599.919c-.28.28-.546.453-.92.598-.281.11-.705.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.486-.276a2.478 2.478 0 0 1-.919-.598 2.48 2.48 0 0 1-.599-.92c-.11-.281-.24-.705-.275-1.485-.038-.843-.047-1.096-.047-3.232 0-2.136.009-2.388.047-3.231.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92.28-.28.546-.453.92-.598.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045v.002zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92zm-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217zm0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334z"/></svg>
+                        @ale.teando
+                    </a>
+
+                    <div class="juicer-feed-container" style="padding: 20px; min-height: 200px;">
+                        <div data-behold-id="b65u4mReIweaTrSQLiC6"></div>
+                        <script>
+                          (() => {
+                            const d=document,s=d.createElement("script");s.type="module";
+                            s.src="https://w.behold.so/widget.js";d.head.append(s);
+                          })();
+                        </script>
+                    </div>
+
+                </div>
+            </div>
+            <div class="text-center mt-5 pt-3 border-top border-light"><small class="text-muted">© 2025 Granja Aleteando</small></div>
+        </div>
+    </footer>
+
+    <div class="modal fade" id="cartModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">🛒 Tu Canasta</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="cart-items" class="mb-4"><p class="text-center text-muted py-3">Tu carrito está vacío 🍗</p></div>
+                    
+                    <div class="total-card">
+                        <small class="text-muted text-uppercase fw-bold" style="letter-spacing:1px">Total a Pagar</small>
+                        <span class="total-amount">$<span id="cart-total">0</span></span>
+                        <small id="shipping-display" class="d-none mt-1 fw-bold" style="font-size:0.8rem;"></small>
+                    </div>
+                    
+                    <form id="order-form">
+                        <div class="d-flex gap-2 mb-4 justify-content-center">
+                            <input type="radio" class="btn-check" name="deliveryType" id="opt-pickup" value="pickup" checked onchange="toggleDelivery(false)">
+                            <label class="btn btn-outline-success w-50 fw-bold" for="opt-pickup">🏪 Retiro en Local</label>
+
+                            <input type="radio" class="btn-check" name="deliveryType" id="opt-delivery" value="delivery" onchange="toggleDelivery(true)">
+                            <label class="btn btn-outline-primary w-50 fw-bold" for="opt-delivery">🛵 Envío a Domicilio</label>
+                        </div>
+
+                        <h6 class="fw-bold mb-3 px-1 text-dark small text-uppercase">Tus Datos</h6>
+                        <div class="form-floating mb-2"><input type="text" id="client-name" class="form-control" placeholder="Nombre" required><label>Nombre Completo</label></div>
+                        <div class="form-floating mb-2"><input type="email" id="client-email" class="form-control" placeholder="Email"><label>Email (Opcional)</label></div>
+                        <div class="form-floating mb-2"><input type="tel" id="client-phone" class="form-control" placeholder="WhatsApp" required><label>WhatsApp</label></div>
+                        
+                        <div id="delivery-section" style="display:none;" class="animate-up">
+                            <hr class="text-muted my-3">
+                            <h6 class="fw-bold mb-3 px-1 text-dark small text-uppercase">Dirección de Entrega</h6>
+                            <div class="input-group mb-2">
+                                <input type="text" id="client-address" class="form-control" placeholder="Calle y Altura (Ej: Batlle y Ordoñez 6020)">
+                                <button class="btn btn-outline-primary" type="button" onclick="searchAddressOSM()">📍 Calcular</button>
+                            </div>
+                            <div id="map"></div>
+                            <div class="form-floating mt-2 mb-4"><textarea id="client-notes" class="form-control" placeholder="Notas" style="height: 80px"></textarea><label>Observaciones (Piso, Depto, timbre)</label></div>
+                        </div>
+
+                        <hr class="text-muted my-4">
+                        <h6 class="fw-bold mb-2 px-1 text-dark small text-uppercase">Forma de Pago</h6>
+                        <div class="form-floating mb-4">
+                            <select class="form-select" id="payment-method" required>
+                                <option value="Efectivo" selected>💵 Efectivo (Contra entrega)</option>
+                                <option value="Transferencia">💳 Transferencia (Manual CBU/Alias)</option>
+                                <option value="Mercado Pago">💳 Mercado Pago (Pago Online Seguro)</option>
+                            </select>
+                            <label>Elegí cómo abonar</label>
+                        </div>
+
+                        <button type="submit" class="btn-checkout w-100">CONFIRMAR PEDIDO 🚀</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script src="app.js"></script>
+    <script>
+        function scrollCats(direction) {
+            const container = document.getElementById('cat-scroll-container');
+            const scrollAmount = 200;
+            if(container) {
+                container.scrollBy({
+                    left: direction * scrollAmount,
+                    behavior: 'smooth'
+                });
+            }
+        }
+    </script>
+</body>
+</html>

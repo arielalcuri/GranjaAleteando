@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Granja Aleteando</title>
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --brand-red: #ff4757; --brand-yellow: #ffa502; --bg-light: #f1f2f6; --text-dark: #2f3542; }
+        body { background-color: var(--bg-light); font-family: 'Poppins', sans-serif; color: var(--text-dark); }
+        .card-modern { border: none; border-radius: 20px; background: white; box-shadow: 0 10px 30px rgba(0,0,0,0.05); overflow: visible; }
+        .login-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #ffffff 0%, #fff7e6 100%); }
+        .btn-custom { background: linear-gradient(45deg, var(--brand-red), #ff6b81); border: none; color: white; border-radius: 50px; padding: 10px 25px; font-weight: 600; transition: 0.2s; }
+        .btn-custom:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 71, 87, 0.4); color: white; }
+        .form-control, .form-select { border-radius: 12px; padding: 12px; border: 1px solid #eee; background: #f9f9f9; }
+        .nav-pills .nav-link.active { background-color: var(--brand-yellow); color: white; box-shadow: 0 4px 15px rgba(255, 165, 2, 0.4); }
+        .img-thumb { width: 60px; height: 60px; border-radius: 10px; object-fit: cover; border: 2px solid #eee; cursor: zoom-in; transition: 0.3s; }
+        .img-thumb:hover { transform: scale(3); z-index: 100; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+    <div id="login-screen" class="login-container">
+        <div class="card-modern p-5 text-center" style="max-width: 400px; width: 100%;">
+            <img src="logo.jpg" class="rounded-circle mb-3" style="width: 80px; border: 3px solid var(--brand-yellow);">
+            <h3 class="fw-bold mb-4">Acceso Dueño</h3>
+            <input type="email" id="admin-email" class="form-control mb-3" placeholder="Email">
+            <input type="password" id="admin-pass" class="form-control mb-4" placeholder="Contraseña">
+            <button onclick="login()" class="btn btn-custom w-100">Entrar</button>
+            <a href="index.html" class="btn btn-link text-muted mt-3 text-decoration-none">← Volver a la tienda</a>
+        </div>
+    </div>
+
+    <div id="dashboard" class="container py-4" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <div class="d-flex align-items-center gap-3"><img src="logo.jpg" class="rounded-circle" style="width: 50px;"><h2 class="fw-bold m-0">Panel de Control</h2></div>
+            <div class="d-flex gap-2">
+                <a href="index.html" class="btn btn-outline-secondary rounded-pill" target="_blank">Ver Tienda 👀</a>
+                <button onclick="logout()" class="btn btn-outline-danger rounded-pill">Salir</button>
+            </div>
+        </div>
+        <ul class="nav nav-pills mb-4" id="myTab" role="tablist">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#orders-pane">📦 Pedidos</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#products-pane">🐔 Productos</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#shipping-pane">🚚 Envíos</button></li>
+        </ul>
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="orders-pane">
+                <div class="card-modern p-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead><tr><th>Cliente</th><th>Detalle</th><th>Estado</th><th>Acciones</th></tr></thead>
+                            <tbody id="orders-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="products-pane">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="card-modern p-4 bg-white">
+                            <h5 class="fw-bold text-success mb-3">✨ Nuevo Producto</h5>
+                            <form id="add-product-form">
+                                <label class="small fw-bold text-muted">Nombre</label>
+                                <input type="text" id="new-prod-name" class="form-control mb-2" placeholder="Ej: Huevos Maple" required>
+                                <label class="small fw-bold text-muted">Categoría</label>
+                                <select id="new-prod-cat" class="form-select mb-2" required>
+                                    <option value="pollo">🍗 Pollo</option>
+                                    <option value="milanesa">🍖 Milanesas</option>
+                                    <option value="carne">🥩 Carne</option>
+                                    <option value="cerdo">🐖 Cerdo</option>
+                                    <option value="hamburguesa">🍔 Hamburguesas</option>
+                                    <option value="pescado">🐟 Pescado</option>
+                                    <option value="huevo">🥚 Huevos</option>
+                                    <option value="congelados">❄️ Congelados</option>
+                                    <option value="condimentos">🧂 Condimentos</option>
+                                    <option value="aderezos">🥫 Aderezos</option>
+                                    <option value="varios">🛍️ Varios</option>
+                                    <option value="oferta">🔥 Oferta</option>
+                                </select>
+                                <label class="small fw-bold text-muted">Tipo de Venta</label>
+                                <select id="new-prod-unit" class="form-select mb-2" required>
+                                    <option value="kg" selected>⚖️ Por Kilo (Kg)</option>
+                                    <option value="un">📦 Por Unidad (Un)</option>
+                                </select>
+                                <div class="row">
+                                    <div class="col-6"><label class="small fw-bold text-muted">Precio</label><input type="number" id="new-prod-price" class="form-control mb-2" placeholder="$" required></div>
+                                    <div class="col-6"><label class="small fw-bold text-muted">Stock</label><input type="number" id="new-prod-stock" class="form-control mb-2" placeholder="#" required></div>
+                                </div>
+                                <label class="small fw-bold text-muted">Link Imagen (Drive)</label>
+                                <div class="input-group mb-2"><input type="text" id="new-prod-img" class="form-control" placeholder="Pegar enlace..." required><a href="https://drive.google.com/drive/folders/1N4tmmTmOqnGuT3tnKTQPLKXr-03CnTg6?usp=drive_link" target="_blank" class="btn btn-warning text-white">📂</a></div>
+                                <button type="submit" class="btn btn-custom w-100 mt-2">Guardar</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="card-modern p-4">
+                            <div class="table-responsive" style="overflow: visible;">
+                                <table class="table">
+                                    <thead><tr><th width="80">Foto</th><th>Producto</th><th>Cat.</th><th>Venta</th><th>Precio</th><th>Stock</th><th>Op.</th></tr></thead>
+                                    <tbody id="products-table"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="shipping-pane">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="card-modern p-4 bg-white">
+                            <h5 class="fw-bold text-primary mb-3">📏 Nueva Regla de Envío</h5>
+                            <p class="small text-muted">Define el costo según la distancia máxima.</p>
+                            <form id="add-shipping-form">
+                                <label class="small fw-bold text-muted">Distancia Máxima (Km)</label>
+                                <input type="number" id="ship-km" class="form-control mb-2" placeholder="Ej: 2" step="0.1" required>
+                                <label class="small fw-bold text-muted">Costo de Envío ($)</label>
+                                <input type="number" id="ship-price" class="form-control mb-3" placeholder="Ej: 500" required>
+                                <button type="submit" class="btn btn-primary w-100 rounded-pill">Guardar Regla</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="card-modern p-4">
+                            <h5 class="fw-bold mb-3">Tarifario de Envíos</h5>
+                            <table class="table table-striped">
+                                <thead><tr><th>Distancia (Hasta)</th><th>Costo</th><th>Acción</th></tr></thead>
+                                <tbody id="shipping-table"></tbody>
+                            </table>
+                            <p class="small text-muted mt-3">* El sistema usa la regla que coincida con la distancia del cliente. Si supera el máximo, deberás coordinar.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="editOrderModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title fw-bold">✏️ Editar Pedido</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead><tr><th>Producto</th><th>Precio U.</th><th>Cant/Peso</th><th>Subtotal</th><th>Acción</th></tr></thead>
+                            <tbody id="edit-order-items"></tbody>
+                        </table>
+                    </div>
+                    <button class="btn btn-sm btn-secondary w-100 mb-3" onclick="addManualItem()">+ Agregar Ítem Manual</button>
+                    <div class="d-flex justify-content-end align-items-center border-top pt-3">
+                        <h4 class="m-0 me-3">Total: $<span id="edit-order-total">0</span></h4>
+                        <button class="btn btn-success" onclick="saveOrderChanges()">💾 Guardar Cambios</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="app.js"></script>
+    <script>
+        // FUNCIONES ADMIN
+        window.delProd = (id) => { Swal.fire({title:'¿Borrar?', icon:'warning', showCancelButton:true, confirmButtonColor:'#d33'}).then((r)=>{ if(r.isConfirmed) db.collection('products').doc(id).delete(); }); };
+        window.editPrice = (id, c) => { Swal.fire({input:'number', inputValue:c, title:'Nuevo Precio', showCancelButton:true}).then((r)=>{ if(r.isConfirmed) db.collection('products').doc(id).update({price: Number(r.value)}); }); };
+        window.editStock = (id, c) => { Swal.fire({input:'number', inputValue:c, title:'Nuevo Stock', showCancelButton:true}).then((r)=>{ if(r.isConfirmed) db.collection('products').doc(id).update({stock: Number(r.value)}); }); };
+        window.editCategory = (id, currentCat) => { const options = { 'pollo': '🍗 Pollo', 'milanesa': '🍖 Milanesas', 'carne': '🥩 Carne', 'cerdo': '🐖 Cerdo', 'hamburguesa': '🍔 Hamburguesas', 'pescado': '🐟 Pescado', 'huevo': '🥚 Huevos', 'congelados': '❄️ Congelados', 'condimentos': '🧂 Condimentos', 'aderezos': '🥫 Aderezos', 'varios': '🛍️ Varios', 'oferta': '🔥 Oferta' }; Swal.fire({ title: 'Cambiar Categoría', input: 'select', inputOptions: options, inputValue: currentCat, showCancelButton: true, confirmButtonText: 'Guardar' }).then((result) => { if (result.isConfirmed) db.collection('products').doc(id).update({ category: result.value }).then(() => Swal.fire({icon:'success', title:'Actualizado', timer:1000, showConfirmButton:false})); }); };
+        window.editUnit = (id, currentUnit) => { Swal.fire({ title: 'Tipo de Venta', input: 'select', inputOptions: { 'kg': '⚖️ Por Kilo', 'un': '📦 Por Unidad' }, inputValue: currentUnit || 'kg', showCancelButton: true, confirmButtonText: 'Guardar' }).then((result) => { if(result.isConfirmed) { db.collection('products').doc(id).update({ unitType: result.value }).then(() => Swal.fire({icon:'success', title:'Unidad actualizada', timer:1000, showConfirmButton:false})); } }); };
+        
+        // NUEVO: BORRAR REGLA DE ENVÍO
+        window.delShipRule = (id) => { db.collection('shipping_rules').doc(id).delete(); };
+
+        setTimeout(() => {
+            // FORMULARIO PRODUCTOS
+            const f = document.getElementById('add-product-form');
+            if(f) {
+                const newF = f.cloneNode(true); f.parentNode.replaceChild(newF, f);
+                newF.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    db.collection('products').add({
+                        name: document.getElementById('new-prod-name').value,
+                        category: document.getElementById('new-prod-cat').value,
+                        unitType: document.getElementById('new-prod-unit').value,
+                        price: Number(document.getElementById('new-prod-price').value),
+                        stock: Number(document.getElementById('new-prod-stock').value),
+                        img: document.getElementById('new-prod-img').value
+                    }).then(() => { Swal.fire({title:'Guardado', icon:'success', timer:1500, showConfirmButton:false}); newF.reset(); });
+                });
+            }
+            
+            // NUEVO: FORMULARIO ENVÍOS
+            const fs = document.getElementById('add-shipping-form');
+            if(fs) {
+                fs.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    db.collection('shipping_rules').add({
+                        km: Number(document.getElementById('ship-km').value),
+                        price: Number(document.getElementById('ship-price').value)
+                    }).then(() => { Swal.fire({title:'Regla Guardada', icon:'success', timer:1000, showConfirmButton:false}); fs.reset(); });
+                });
+            }
+        }, 1500);
+    </script>
+</body>
+</html>
